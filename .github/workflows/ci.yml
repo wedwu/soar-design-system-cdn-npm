@@ -33,7 +33,7 @@ jobs:
       # makes it fail (not skip) if that browser is ever missing.
       - run: npm run audit:components -- --require a11y
       - if: always()
-        run: cat reports/audit.md >> "$GITHUB_STEP_SUMMARY"
+        run: if [ -f reports/audit.md ]; then cat reports/audit.md >> "$GITHUB_STEP_SUMMARY"; fi
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: component-audit, path: reports/ }
