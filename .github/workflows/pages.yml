@@ -29,6 +29,9 @@ jobs:
       - run: npm run build
       - run: npm run cdn:stage
       - run: npm run build -w @soar-awesome/storybook
+      # Full component audit (axe needs the built Storybook). It writes
+      # storybook-static/audit/audit.json, which the Component Audit page loads.
+      - run: npm run audit:components -- --require a11y
       - run: npm run pages:assemble
         env: { PAGES_BASE: /soar-design-system-cdn-npm/ }
       - uses: actions/upload-pages-artifact@v3
