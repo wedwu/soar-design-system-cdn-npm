@@ -4,7 +4,7 @@ An independent design system I designed and built end to end: Figma variables be
 
 **Christopher Watson**, Senior Front-End Engineer · [watsonink.com](https://watsonink.com) · [LinkedIn](https://linkedin.com/in/watsonink) · watsonink@gmail.com
 
-[Live Storybook](https://wedwu.github.io/soar-design-system-cdn-npm/) · [Architecture](docs/ARCHITECTURE.md) · [Coding standards](docs/CODING_STANDARDS.md) · [Samples](samples/)
+[Live Storybook](https://wedwu.github.io/soar-design-system-cdn-npm/) · [Live samples](https://wedwu.github.io/soar-design-system-cdn-npm/samples/) · [Architecture](docs/ARCHITECTURE.md) · [Coding standards](docs/CODING_STANDARDS.md) · [Samples](samples/)
 
 ## Case study
 

@@ -27,6 +27,7 @@
     "changeset": "changeset",
     "release": "npm run build && npm run cdn:stage",
     "cdn:stage": "node tools/release/stage-cdn.mjs",
+    "pages:assemble": "node tools/pages/assemble.mjs",
     "audit:components": "node tools/audit/manager.mjs",
     "audit:full": "npm run build:all && node tools/audit/manager.mjs",
     "test:tools": "node --test tools/audit/test/audit.test.mjs",

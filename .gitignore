@@ -23,6 +23,9 @@ reports/
 # Self-hosted CDN tree assembled by `npm run cdn:stage`, deployed by the release workflow
 cdn-release/
 
+# GitHub Pages site assembled by `npm run pages:assemble`
+_site/
+
 # Environment / secrets (FIGMA_TOKEN etc.)
 .env
 .env.*

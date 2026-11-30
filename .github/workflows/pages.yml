@@ -2,6 +2,7 @@ name: Pages
 
 # Publishes the Storybook as a public live demo at
 # https://wedwu.github.io/soar-design-system-cdn-npm/
+# and every sample at .../samples/ (see tools/pages/assemble.mjs).
 
 on:
   push:
@@ -26,9 +27,12 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm run build
+      - run: npm run cdn:stage
       - run: npm run build -w @soar-awesome/storybook
+      - run: npm run pages:assemble
+        env: { PAGES_BASE: /soar-design-system-cdn-npm/ }
       - uses: actions/upload-pages-artifact@v3
-        with: { path: apps/storybook/storybook-static }
+        with: { path: _site }
 
   deploy:
     needs: build
