@@ -1,6 +1,63 @@
 # Soar Awesome
 
-Soar's design system: [Web Awesome](https://webawesome.com) re-themed from Figma variables, plus Soar molecules and organisms. Components are framework-agnostic custom elements, shipped as one npm package (a tarball on our own host, never on npmjs or any registry) and as a single-file CDN bundle, and documented in one Storybook.
+An independent design system I designed and built end to end: Figma variables become tokens, tokens re-theme [Web Awesome](https://webawesome.com) without forking it, and one release ships the same components as an npm package and a versioned CDN bundle. Soar is a fictional brand; every decision in this repo is mine.
+
+**Christopher Watson**, Senior Front-End Engineer · [watsonink.com](https://watsonink.com) · [LinkedIn](https://linkedin.com/in/watsonink) · watsonink@gmail.com
+
+[Live Storybook](https://wedwu.github.io/soar-design-system/) · [Architecture](docs/ARCHITECTURE.md) · [Coding standards](docs/CODING_STANDARDS.md) · [Samples](samples/)
+
+## Case study
+
+### The problem
+
+Teams that share a component library tend to drift apart. One app pins an old version, another copies a component and edits it, colors get typed in by hand, and a design change in Figma never reaches production the same way twice. AI-assisted coding makes this faster, not better, unless there are standards a machine can check. I wanted a system where drift is caught by a script before it reaches a pull request review.
+
+### What I built
+
+| Part | What it does |
+| --- | --- |
+| `@soar-awesome/tokens` | Pulls Figma variables and normalizes them into CSS, SCSS, JS, TypeScript and W3C DTCG tokens. A sync with no design change produces no diff. |
+| `@soar-awesome/theme` | Re-themes Web Awesome through its own `--wa-*` properties inside cascade layers, so our values win without `!important` and Web Awesome is never forked. |
+| `@soar-awesome/components` | Molecules and organisms built in Lit (`ax-field`, `ax-control-info`, `ax-data-table`), form-associated and composed from Web Awesome atoms. |
+| `@soar-awesome/cdn` | One minified bundle plus an autoloader that preloads the Web Awesome atoms our components render inside shadow roots. |
+| `tools/audit` | Eight checks over all 27 components: token ownership, tokens-only CSS, dependency lists, upstream compatibility, axe accessibility in a real browser, registered exceptions, docs and unit tests. |
+| Storybook and samples | One docs site for foundations, atoms, molecules and organisms, plus working React, Vue, Angular and plain-HTML consumers. |
+
+### Decisions that matter
+
+| Decision | Why |
+| --- | --- |
+| Figma is the only source of visual values | No hex codes or pixel values in code. `npm run check:ownership` fails the build if one appears. |
+| Every value has exactly one writer | An ownership contract (`alias-map.mjs`) maps each Web Awesome property to the Figma variable that drives it, so a Figma sync and a Web Awesome upgrade can never overwrite each other. |
+| Compose Web Awesome, never subclass or patch it | Upgrades stay a version bump. A snapshot of every upstream property and part flags anything that changed. |
+| Ship CDN and npm from one release | Teams that cannot run a bundler load four tags with SRI hashes; teams that can install one tarball. Both come from the same build, so they cannot drift. |
+| Versioned, immutable CDN paths | Each app pins an exact version and upgrades on its own schedule, and a released version is never overwritten. |
+| Exceptions are data, not comments | Any rule break needs a registered reason, owner and review date, and the audit checks every marker points to one. |
+
+### How a change ships
+
+1. A designer publishes in Figma. A scheduled workflow pulls the variables, regenerates the CSS and opens a pull request with a readable change report.
+2. CI runs the upstream check, token check, ownership audit and private-package guard, then builds, tests and builds Storybook.
+3. A Changesets entry describes the change. Merging to `main` opens a "Version packages" pull request.
+4. Merging that pull request builds and stages the release: the CDN bundle, the matching Web Awesome build, the npm tarball, a `snippet.html` with integrity hashes and a `manifest.json`.
+
+### By the numbers
+
+| Measure | Count |
+| --- | --- |
+| Components audited | 27 (24 Web Awesome atoms, 3 Soar molecules and organisms) |
+| Audit checks | 8 |
+| Framework samples | 4 (React, Vue, Angular, plain HTML) |
+| CI workflows | 3 (CI, Figma sync, release) |
+| Delivery channels from one build | 2 (npm tarball, versioned CDN) |
+
+### What I would improve next
+
+Figma variable extraction. Today an audit script runs inside the Figma app and a separate developer-side audit flags errors. I want one pipeline that logs a trace of every variable from Figma to CSS, so any value can be followed back to its source.
+
+---
+
+## Technical guide
 
 **Contributing?** Read [docs/CODING_STANDARDS.md](docs/CODING_STANDARDS.md) first. It has the rules, what enforces each one, and a review checklist.
 
