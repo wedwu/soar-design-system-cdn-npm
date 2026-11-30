@@ -1,0 +1,14 @@
+# Ownership decisions need design-system owners
+/packages/tokens/src/alias-map.mjs   @soar/design-system
+/packages/tokens/src/inherited.json  @soar/design-system
+/packages/theme/src/parts.css        @soar/design-system
+/packages/tokens/upstream/           @soar/design-system
+/tools/audit/exceptions.json         @soar/design-system
+
+# Figma export is machine-written; design signs off on the values
+/packages/tokens/figma/              @soar/design
+
+# How packages and the CDN are released (never to a registry)
+/packages/soar/                    @soar/design-system
+/.github/workflows/release.yml       @soar/design-system
+/tools/release/                      @soar/design-system
