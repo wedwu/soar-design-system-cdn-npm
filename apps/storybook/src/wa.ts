@@ -1,16 +1,9 @@
-// Helpers for documenting Web Awesome atoms. The only copy: both Storybooks use it.
-//   apps/storybook       (Lit)  imports it as '../../src/wa'
-//   apps/storybook-vue   (Vue)  imports it as '../../../storybook/src/wa'
+// Helpers for documenting Web Awesome atoms in the Storybook.
 //
 // Atoms are owned by Web Awesome, so their controls and API tables come from
 // WA's own manifest (see scripts/wa-api.mjs), never hand-maintained here.
 // ./wa-api.json is generated from the installed package before `dev` and
-// `build`. The Vue Storybook swaps it for the same JSON built from the
-// manifest on the CDN (apps/storybook-vue/.storybook/main.ts).
-// Stories only add examples and Soar-specific notes.
-//
-// waElement and atomMeta build Lit/web-components stories; the Vue Storybook
-// writes templates instead and uses waArgTypes, waDefaults and waSource.
+// `build`. Stories only add examples and Soar-specific notes.
 
 import type { ArgTypes, Meta } from '@storybook/web-components-vite';
 import { render as litRender, type TemplateResult } from 'lit';
@@ -53,8 +46,8 @@ const unquote = (v?: string) => (v && /^'.*'$/.test(v) ? v.slice(1, -1) : v);
  * Without `attrs`: the full API (attributes, slots, events, CSS properties,
  * parts), as waElement understands every one of those arg names.
  * With `attrs`: only those attributes, for stories that pass args straight to
- * the element (Vue's `v-bind="args"`), where a `--css-prop` or `on:event`
- * arg would become a bogus attribute.
+ * the element, where a `--css-prop` or `on:event` arg would become a bogus
+ * attribute.
  */
 export function waArgTypes(tag: WaTag, attrs?: string[]): ArgTypes {
   const el = elements[tag];
@@ -115,51 +108,6 @@ export function waDefaults(tag: WaTag, only?: string[]) {
     args[p.attr] = v === 'true' ? true : v === 'false' ? false : /^-?\d+(\.\d+)?$/.test(v!) ? Number(v) : v;
   }
   return args;
-}
-
-/**
- * The events a WA element fires, from its manifest (e.g. wa-show, wa-after-hide).
- * waElement wires these to the Actions panel through `on:<event>` argTypes;
- * template-based stories (Vue) bind them with `v-on` instead.
- */
-export function waEventNames(tag: WaTag): string[] {
-  return elements[tag].events.map((e) => e.name);
-}
-
-/**
- * Story args → attributes for `v-bind` on a WA element in a template (Vue).
- * Booleans that are off, and empty values, are left out: before the CDN script
- * has upgraded the element, Vue writes attributes, and `disabled="false"` or
- * `checked="false"` would still count as on.
- */
-export function waAttrs(args: Record<string, unknown>, attrs: string[]) {
-  return Object.fromEntries(
-    attrs.filter((name) => args[name] !== false && args[name] != null && args[name] !== '').map((name) => [name, args[name]]),
-  );
-}
-
-const escapeAttr = (v: unknown) => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
-const indent = (text: string) => text.split('\n').map((line) => (line ? `  ${line}` : line)).join('\n');
-
-/**
- * Markup for a WA element from story args, for the docs "Show code" panel.
- * Needed where stories write templates rather than build elements (the Vue
- * Storybook): there Storybook would otherwise invent a component name from
- * the story title (<Drawer .../>). Attributes that are off, empty, or at
- * Web Awesome's default are left out.
- */
-export function waSource(tag: WaTag, args: Record<string, unknown>, attrs: string[], inner = '') {
-  const defaults = waDefaults(tag, attrs);
-  const attributes = attrs
-    .map((name) => {
-      const value = args[name];
-      if (value === false || value == null || value === '' || value === defaults[name]) return '';
-      return value === true ? ` ${name}` : ` ${name}="${escapeAttr(value)}"`;
-    })
-    .join('');
-  const content = inner.trim();
-  if (!content.includes('\n') && !content.startsWith('<')) return `<${tag}${attributes}>${content}</${tag}>`; // text label, one line
-  return `<${tag}${attributes}>\n${indent(content)}\n</${tag}>`;
 }
 
 /**

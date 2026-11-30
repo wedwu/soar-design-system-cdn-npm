@@ -371,9 +371,8 @@ Dark mode reuses Web Awesome's classes, `.wa-dark`, `.wa-light` and `.wa-invert`
 **Atom stories** are built so that Web Awesome stays the source of truth for its own API:
 
 - `scripts/wa-api.mjs` runs before `dev` and `build`. It extracts every element's public attributes, slots, events, CSS properties and parts from the **installed** Web Awesome `custom-elements.json` into `src/wa-api.json`, which is gitignored. When `npm run upstream:bump` moves the pin, the docs follow automatically.
-- `src/wa.ts` turns that into Storybook controls and API tables. It's the only copy: the Vue Storybook (`apps/storybook-vue`) imports the same file, and a small Vite plugin in its `.storybook/main.ts` serves `./wa-api.json` built from the **CDN's** manifest instead, so its controls match the Web Awesome it loads.
-  - `waArgTypes(tag, attrs?)` builds controls: the full API, or only the listed attributes (what the Vue stories pass with `v-bind`).
-  - `waSource(tag, args, attrs, inner)` writes the `<wa-…>` markup for **Show code** in the Vue stories.
+- `src/wa.ts` turns that into Storybook controls and API tables.
+  - `waArgTypes(tag, attrs?)` builds controls: the full API, or only the listed attributes.
   - `atomMeta(tag, { soar, extra, args })` builds the docs page, with an ownership banner and an **Soar** line saying what Soar changes about the component, if anything.
   - `waDefaults(tag, [...])` pulls default values from the manifest.
   - `waElement(tag, args, content)` renders the element from controls, applying attributes, `--css-property` overrides and `wa-*` event actions.
@@ -603,7 +602,6 @@ This is the order the repo was put together, and the order to follow if you rebu
 | `npm run build:all` | Same, plus Storybook |
 | `npm test` | Token tests + component unit tests |
 | `npm run storybook` | Run Storybook at :6006 |
-| `npm run storybook:vue` | Build, stage the CDN tree, then run the Vue Storybook at :6007. It loads Web Awesome and Soar from the CDN only (`CDN_BASE_URL`, or the local `cdn-release/`) |
 | `npm run figma:pull` | Pull Figma variables (`FIGMA_TOKEN`, `FIGMA_FILE_KEY`, or `--from-file`) and write `reports/figma-diff.md` |
 | `npm run tokens` | Regenerate token outputs and copy the CSS into `packages/theme/src` |
 | `npm run tokens:check` | Regenerate the token outputs and fail if any committed generated file differs (CI) |

@@ -13,11 +13,10 @@
   },
   "scripts": {
     "build": "turbo run build --filter=./packages/*",
-    "build:all": "turbo run build --filter=./packages/* --filter=./apps/* --filter=!@soar-awesome/storybook-vue",
+    "build:all": "turbo run build --filter=./packages/* --filter=./apps/*",
     "test": "turbo run test",
     "verify": "npm run tokens && npm run check:ownership && npm test",
     "storybook": "turbo run dev --filter=@soar-awesome/storybook",
-    "storybook:vue": "npm run build && npm run cdn:stage && npm run dev -w @soar-awesome/storybook-vue",
     "tokens": "npm run build -w @soar-awesome/tokens && npm run generate -w @soar-awesome/theme",
     "tokens:check": "npm run tokens && git diff --exit-code -- packages/theme/src packages/tokens/figma",
     "figma:pull": "node tools/figma-sync/pull.mjs",
