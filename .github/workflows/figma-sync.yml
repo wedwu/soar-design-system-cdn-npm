@@ -13,20 +13,34 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     permissions: { contents: write, pull-requests: write }
+    # Skips cleanly (instead of failing) when the Figma secrets are not set,
+    # for example on a fork or a public demo copy of this repo.
+    env:
+      HAS_FIGMA: ${{ secrets.FIGMA_TOKEN != '' && vars.FIGMA_FILE_KEY != '' }}
     steps:
+      - name: Figma credentials not configured, skipping sync
+        if: env.HAS_FIGMA != 'true'
+        run: echo "::notice::FIGMA_TOKEN secret or FIGMA_FILE_KEY variable is not set. Skipping Figma sync."
       - uses: actions/checkout@v4
+        if: env.HAS_FIGMA == 'true'
       - uses: actions/setup-node@v4
+        if: env.HAS_FIGMA == 'true'
         with: { node-version: 22, cache: npm }
       - run: npm ci
+        if: env.HAS_FIGMA == 'true'
       - run: npm run figma:pull
+        if: env.HAS_FIGMA == 'true'
         env:
           FIGMA_TOKEN: ${{ secrets.FIGMA_TOKEN }}
           FIGMA_FILE_KEY: ${{ vars.FIGMA_FILE_KEY }}
       - run: npm run tokens
+        if: env.HAS_FIGMA == 'true'
       - id: audit
+        if: env.HAS_FIGMA == 'true'
         run: npm run check:ownership
         continue-on-error: true # the PR still opens, marked as needing a decision
       - uses: peter-evans/create-pull-request@v7
+        if: env.HAS_FIGMA == 'true'
         with:
           branch: figma-sync
           title: 'tokens: sync from Figma'
